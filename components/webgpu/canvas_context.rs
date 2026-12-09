@@ -31,7 +31,7 @@ use wgpu_core::device::queue::Queue;
 use wgpu_core::resource::{BufferAccessError, BufferMapping, ParentDevice, Texture};
 use wgpu_types::{BufferUsages, COPY_BYTES_PER_ROW_ALIGNMENT};
 
-use crate::wgpu_thread::WGPU;
+use crate::wgpu_global::WGPUGlobal;
 
 pub type WebGpuExternalImageMap = Arc<Mutex<FxHashMap<WebGPUContextId, ContextData>>>;
 
@@ -47,7 +47,7 @@ const fn image_data(context_id: WebGPUContextId) -> ExternalImageData {
 pub type ResolvedContextConfiguration = ContextConfiguration<Arc<Device>, Arc<Queue>>;
 pub type ResolvedPendingTexture = PendingTexture<Arc<Texture>, ResolvedContextConfiguration>;
 
-impl WGPU {
+impl WGPUGlobal {
     pub(crate) fn resolve_canvas_config(
         &self,
         config: ContextConfiguration,
@@ -444,7 +444,7 @@ impl ContextData {
     }
 }
 
-impl crate::WGPU {
+impl WGPUGlobal {
     pub(crate) fn create_context(&self, context_id: WebGPUContextId, size: DeviceIntSize) {
         let context_data = ContextData::new(size);
         assert!(

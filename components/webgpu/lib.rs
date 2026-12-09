@@ -10,6 +10,7 @@ use webgpu_traits::{WebGPU, WebGPUMsg};
 use wgpu_thread::WGPU;
 
 mod poll_thread;
+mod wgpu_global;
 mod wgpu_thread;
 
 use paint_api::{CrossProcessPaintApi, WebRenderExternalImageIdManager};
@@ -45,15 +46,13 @@ pub fn start_webgpu_thread(
     if let Err(e) = std::thread::Builder::new()
         .name("WGPU".to_owned())
         .spawn(move || {
-            WGPU::new(
-                receiver,
-                sender_clone,
-                script_sender,
+            let mut wgpu = WGPU::new(
                 paint_api,
                 webrender_external_image_id_manager,
                 wgpu_image_map,
-            )
-            .run();
+            );
+            wgpu.create_wgpu_global(receiver, sender_clone, script_sender);
+            wgpu.run();
         })
     {
         warn!("Failed to spawn WGPU thread ({})", e);
